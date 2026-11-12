@@ -157,6 +157,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'flash' => [
                 'success' => $request->session()->get('success'),
+                'token' => $request->session()->get('token'),
                 'error' => $request->session()->get('error'),
                 'attendance_import_mapping' => $request->session()->get('attendance_import_mapping'),
             ],

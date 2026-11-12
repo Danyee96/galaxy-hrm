@@ -1,80 +1,61 @@
-# Hostinger Deployment
+# Deploy Edison HRM to Hostinger
 
-This is a Laravel + Inertia + Vite application, not a standalone Vite static site.
+This is a Laravel application. A static Vite deployment serves only frontend assets and cannot run the HRM. These instructions use Hostinger Web/Cloud hosting with SSH, MySQL and PHP 8.2 or later.
 
-## Why the Hostinger Build Failed
+## Layout
 
-The Vite build is successful, but Laravel Vite writes compiled assets to:
-
-```text
-public/build
-```
-
-Hostinger's Vite preset expects the default Vite output folder:
+Keep the application outside the public web directory. The deployment helper expects this exact sibling layout:
 
 ```text
-dist
+/home/ACCOUNT/domains/DOMAIN/
+  edison-hrm/       Laravel project (artisan, .env, vendor, storage)
+  public_html/      only public files and the front controller
 ```
 
-That is why the build log ends with:
+Back up any existing site and database before replacing them. Do not upload your local `.env`, `public/hot`, local caches, or credentials. The application and public paths must stay at the locations above. The helper refuses to overwrite an unrelated `public_html/index.php` or a real `public_html/storage` directory; inspect and move old site files aside first.
 
-```text
-ERROR: No output directory found after build
-```
+## First deployment
 
-## If Using Hostinger's Build Screen
+1. Create a MySQL database and user in hPanel. Configure the domain and SSL. Set PHP 8.2 or later and ensure required extensions are enabled (including pdo_mysql, mbstring, curl, gd, zip and XML). Confirm the PHP version used by SSH as well as the website.
+2. Upload the project to the `edison-hrm` directory. Include `config/app.php` and `config/verification.php`, which are required application configuration files. Do not expose this directory publicly.
+3. In SSH, from `edison-hrm`, create the production environment file:
 
-Open **Build and output settings** and set:
+   ```sh
+   cp .env.example .env
+   ```
 
-```text
-Build command: npm run build
-Output directory: public/build
-Install command: npm install
-```
+   Set `APP_URL` to the actual HTTPS domain and set the database credentials in `.env`. Keep `APP_DEBUG=false`. Set `IS_SAAS` to match the source installation. Configure SMTP if you need email. Quote values containing spaces or special characters.
+4. Install the locked PHP dependencies with `composer2 install --no-dev --optimize-autoloader`. Build assets with `npm ci && npm run build` if Node is available on the server. Otherwise build on the development machine and upload the resulting `public/build` directory. Never upload `public/hot`.
+5. **For a new empty database only**, run `php artisan key:generate` once, then `php artisan migrate --force`. Seed data only if deliberately setting up a fresh system. For a transfer of the existing Edison company and employees, import a backup of the existing database and public uploads instead. Preserve the existing `APP_KEY` securely when migrating existing encrypted data; do not generate a replacement key. After restoring, run `php artisan migrate --force` for any pending migrations. Do not run `migrate:fresh` or seeders against existing data.
+6. Ensure `storage` and `bootstrap/cache` are writable by PHP. After the database is ready, create `storage/installed` to bypass the installer for this existing application:
 
-This only deploys the frontend assets. The full HRM system still needs PHP, Composer dependencies, a database, and Laravel environment variables.
+   ```sh
+   mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+   touch storage/installed
+   php artisan optimize:clear
+   php artisan config:cache
+   php artisan route:cache
+   php artisan view:cache
+   ```
 
-## Correct Full Laravel Deployment
+7. Publish the public files:
 
-Use Hostinger PHP/Laravel hosting instead of a static Vite deployment:
+   ```sh
+   sh deploy/hostinger/publish-public.sh
+   ```
 
-1. Upload the Laravel project files outside `public_html` if Hostinger allows it.
-2. Put the contents of this app's `public` folder inside `public_html`.
-3. Update `public_html/index.php` paths if the app folder is outside `public_html`.
-4. Run:
+   The helper copies `public/` into `public_html`, installs the front controller, and creates a `public_html/storage` symlink to `storage/app/public`. On later deployments it updates public files but intentionally does not delete older files.
+8. In hPanel, add a custom cron job every minute, replacing the account, domain and PHP path with your server values:
 
-```bash
-composer install --no-dev --optimize-autoloader
-npm install
-npm run build
-php artisan key:generate
-php artisan migrate --force
-php artisan storage:link
-php artisan optimize:clear
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-```
+   ```sh
+   cd /home/ACCOUNT/domains/DOMAIN/edison-hrm && /usr/bin/php artisan schedule:run >> /dev/null 2>&1
+   ```
 
-5. Add Hostinger's Laravel scheduler cron. In hPanel, open **Websites > Advanced > Cron Jobs** and create a custom cron that runs every minute:
+   The scheduler runs configured automatic backups. Hostinger cron runs in UTC; Laravel applies the backup timezone from `BACKUP_SCHEDULE_TIMEZONE`.
+9. Open the site over HTTPS, sign in, and check the dashboard, attendance, payroll and an uploaded file. Verify automatic backups and email separately. Keep backups outside public web directories.
 
-```bash
-cd /home/YOUR_HOSTINGER_USER/path-to-laravel-app && /usr/bin/php artisan schedule:run >> /dev/null 2>&1
-```
+## Updating an existing deployment
 
-Replace `/home/YOUR_HOSTINGER_USER/path-to-laravel-app` with the directory that contains this project's `artisan` file. This cron is required for automatic system backups; the app schedules `system-backups:auto` twice daily at 00:00 and 12:00 in the configured backup timezone.
+Back up the database and uploaded files, upload the updated code, install locked dependencies and build assets. Then run `php artisan migrate --force`, clear and rebuild the caches as above, and run `sh deploy/hostinger/publish-public.sh`. Keep `.env`, `APP_KEY`, `storage/installed` and `storage/app` intact.
 
-6. Set production `.env` values:
-
-```text
-APP_ENV=production
-APP_DEBUG=false
-APP_URL=https://downtowntrafik.com
-DB_CONNECTION=mysql
-DB_HOST=...
-DB_DATABASE=...
-DB_USERNAME=...
-DB_PASSWORD=...
-```
-
-Do not upload `public/hot`; it is only for local Vite dev server mode.
+See [Hostinger's Laravel deployment guidance](https://support.hostinger.com/en/articles/6152127-how-to-deploy-laravel-8-at-hostinger) and [cron instructions](https://support.hostinger.com/en/articles/1583465-how-to-set-up-a-cron-job-at-hostinger). Hostinger's guide covers an older Laravel version; follow this project's PHP and layout requirements above.

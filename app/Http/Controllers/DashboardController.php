@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
-use App\Models\AdvanceSalary;
 use App\Models\AttendanceRecord;
 use App\Models\Branch;
 use App\Models\Candidate;
@@ -207,12 +206,6 @@ class DashboardController extends Controller
             ->whereNull('clock_out')
             ->count();
 
-        $advancesThisMonth = AdvanceSalary::whereIn('created_by', $companyUserIds)
-            ->where('status', 'approved')
-            ->whereBetween('request_date', [$monthStart->toDateString(), $monthEnd->toDateString()]);
-        $advanceAmountThisMonth = (float) (clone $advancesThisMonth)->sum('amount');
-        $employeesWithAdvances = (clone $advancesThisMonth)->distinct('employee_id')->count('employee_id');
-
         $latestPayrollRun = PayrollRun::whereIn('created_by', $companyUserIds)
             ->orderByDesc('pay_period_end')
             ->orderByDesc('id')
@@ -239,20 +232,6 @@ class DashboardController extends Controller
                 'color' => $colors[$index % count($colors)],
             ]);
 
-        $recentAdvances = AdvanceSalary::with('employee:id,name')
-            ->whereIn('created_by', $companyUserIds)
-            ->where('status', 'approved')
-            ->orderByDesc('request_date')
-            ->orderByDesc('id')
-            ->take(6)
-            ->get()
-            ->map(fn ($advance) => [
-                'id' => $advance->id,
-                'employee' => $advance->employee?->name,
-                'amount' => (float) $advance->amount,
-                'date' => $advance->request_date?->toDateString(),
-            ]);
-
         $recentPayrollRuns = PayrollRun::whereIn('created_by', $companyUserIds)
             ->orderByDesc('pay_period_end')
             ->orderByDesc('id')
@@ -269,8 +248,6 @@ class DashboardController extends Controller
                 'monthPresent' => $monthPresent,
                 'monthAbsent' => $monthAbsent,
                 'monthNoClockout' => $monthNoClockout,
-                'advanceAmountThisMonth' => $advanceAmountThisMonth,
-                'employeesWithAdvances' => $employeesWithAdvances,
                 'latestPayrollNetPay' => $latestPayrollRun ? (float) $latestPayrollRun->total_net_pay : 0,
                 'latestPayrollTitle' => $latestPayrollRun?->title,
                 'latestPayrollStatus' => $latestPayrollRun?->status,
@@ -288,7 +265,6 @@ class DashboardController extends Controller
                 ],
             ],
             'recentActivities' => [
-                'advances' => $recentAdvances,
                 'payrollRuns' => $recentPayrollRuns,
             ],
             'userType' => $user->type

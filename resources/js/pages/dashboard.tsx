@@ -11,7 +11,6 @@ import {
   CalendarClock,
   ChevronRight,
   Clock,
-  CreditCard,
   RefreshCw,
   Settings,
   TableProperties,
@@ -29,8 +28,6 @@ interface DashboardData {
     monthPresent: number;
     monthAbsent: number;
     monthNoClockout: number;
-    advanceAmountThisMonth: number;
-    employeesWithAdvances: number;
     latestPayrollNetPay: number;
     latestPayrollTitle?: string;
     latestPayrollStatus?: string;
@@ -44,7 +41,6 @@ interface DashboardData {
     attendanceSummary: Array<{ name: string; value: number; color: string }>;
   };
   recentActivities: {
-    advances: Array<{ id: number; employee?: string; amount: number; date?: string }>;
     payrollRuns: Array<{
       id: number;
       title: string;
@@ -61,7 +57,7 @@ export default function Dashboard({ dashboardData }: { dashboardData: DashboardD
   const { t } = useTranslation();
   const stats = dashboardData?.stats || {};
   const charts = dashboardData?.charts || { departmentStats: [], attendanceSummary: [] };
-  const recent = dashboardData?.recentActivities || { advances: [], payrollRuns: [] };
+  const recent = dashboardData?.recentActivities || { payrollRuns: [] };
 
   const money = (value: number | string | null | undefined) => {
     const amount = Number(value || 0);
@@ -116,7 +112,6 @@ export default function Dashboard({ dashboardData }: { dashboardData: DashboardD
     { label: t('Employees'), href: route('hr.employees.index'), icon: <Users className="h-4 w-4" /> },
     { label: t('Departments'), href: route('hr.departments.index'), icon: <Building2 className="h-4 w-4" /> },
     { label: t('Attendance Records'), href: route('hr.attendance-records.index'), icon: <CalendarClock className="h-4 w-4" /> },
-    { label: t('Salary Advance'), href: route('hr.advance-salaries.index'), icon: <CreditCard className="h-4 w-4" /> },
     { label: t('Payroll Runs'), href: route('hr.payroll-runs.index'), icon: <Banknote className="h-4 w-4" /> },
     { label: t('Working Days & Time'), href: route('settings.working-days.index'), icon: <Settings className="h-4 w-4" /> },
   ];
@@ -145,7 +140,7 @@ export default function Dashboard({ dashboardData }: { dashboardData: DashboardD
       ]}
     >
       <div className="space-y-6">
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <MetricCard
             label={t('Active Employees')}
             value={stats.totalEmployees || 0}
@@ -161,14 +156,6 @@ export default function Dashboard({ dashboardData }: { dashboardData: DashboardD
             icon={<CalendarClock className="h-6 w-6" />}
             tone="bg-[#ddfbfd] text-[#19c7d0]"
             href={route('hr.attendance-records.index')}
-          />
-          <MetricCard
-            label={t('Monthly Advances')}
-            value={money(stats.advanceAmountThisMonth || 0)}
-            note={<>{stats.employeesWithAdvances || 0} {t('employees')}</>}
-            icon={<CreditCard className="h-6 w-6" />}
-            tone="bg-[#fff1d6] text-[#ffad3d]"
-            href={route('hr.advance-salaries.index')}
           />
           <MetricCard
             label={t('Latest Payroll')}
@@ -300,33 +287,7 @@ export default function Dashboard({ dashboardData }: { dashboardData: DashboardD
           </Card>
         </div>
 
-        <div className="grid gap-6 xl:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between text-lg">
-                {t('Recent Salary Advances')}
-                <Button type="button" variant="ghost" size="sm" onClick={() => router.get(route('hr.advance-salaries.index'))}>
-                  {t('View All')}
-                </Button>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {recent.advances.length > 0 ? (
-                recent.advances.map((advance) => (
-                  <div key={advance.id} className="flex items-center justify-between rounded-lg border px-3 py-2">
-                    <div>
-                      <p className="font-medium">{advance.employee || '-'}</p>
-                      <p className="text-xs text-muted-foreground">{date(advance.date)}</p>
-                    </div>
-                    <p className="font-mono font-semibold text-[#ffad3d]">{money(advance.amount)}</p>
-                  </div>
-                ))
-              ) : (
-                <div className="py-10 text-center text-muted-foreground">{t('No salary advances yet')}</div>
-              )}
-            </CardContent>
-          </Card>
-
+        <div className="grid gap-6">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between text-lg">

@@ -212,7 +212,7 @@ export default function AuthLayout({
                             {logoSrc ? (
                                 <img
                                     src={logoSrc}
-                                    alt="Galaxy"
+                                    alt="Edison Energy"
                                     className="mx-auto h-16 w-auto max-w-[280px] object-contain"
                                     onError={() => {
                                         if (logoSrc !== DEFAULT_LOGIN_LOGO) {
