@@ -97,7 +97,6 @@ Route::middleware(['auth', 'verified', 'plan.access'])->group(function () {
 
     // Zekto Settings routes
     Route::middleware('permission:manage-biomatric-attedance-settings')->group(function () {
-        Route::get('hr/biometric-settings', [\App\Http\Controllers\ZektoSettingsController::class, 'index'])->name('hr.biometric-settings.index');
         Route::post('settings/zekto/update', [\App\Http\Controllers\ZektoSettingsController::class, 'update'])->name('settings.zekto.update');
         Route::post('settings/zekto/generate-token', [\App\Http\Controllers\ZektoSettingsController::class, 'generateToken'])->name('settings.zekto.generate-token');
     });

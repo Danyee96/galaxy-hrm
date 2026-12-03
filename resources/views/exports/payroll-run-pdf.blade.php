@@ -190,6 +190,14 @@
                                 </th>
                             </tr>
                             <tr class="payroll-slip-meta">
+                                <td>{{ __('Payroll Period') }}</td>
+                                <td colspan="2">{{ $payrollRun->pay_period_start?->format('d M Y') ?? '—' }} – {{ $payrollRun->pay_period_end?->format('d M Y') ?? '—' }}</td>
+                            </tr>
+                            <tr class="payroll-slip-meta">
+                                <td>{{ __('Pay Date') }}</td>
+                                <td colspan="2">{{ $payrollRun->pay_date?->format('d M Y') ?? '—' }}</td>
+                            </tr>
+                            <tr class="payroll-slip-meta">
                                 <td>{{ __('Employee ID') }}</td>
                                 <td>{{ $employeeNumber }}</td>
                                 <td>{{ $entry->employee?->employee?->department?->name ?? '-' }}</td>

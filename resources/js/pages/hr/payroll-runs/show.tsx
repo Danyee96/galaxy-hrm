@@ -67,6 +67,13 @@ export default function PayrollRunShow() {
   };
 
   const payrollEntries = payrollRun.payroll_entries || [];
+  const formatSlipDate = (value: string | null | undefined) => {
+    if (!value) return '—';
+    const date = new Date(`${value.slice(0, 10)}T00:00:00`);
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('en-GB', {
+      day: '2-digit', month: 'short', year: 'numeric',
+    });
+  };
 
   const handleDownload = () => {
     window.open(route('hr.payroll-runs.download-pdf', payrollRun.id), '_blank');
@@ -525,6 +532,14 @@ export default function PayrollRunShow() {
                           {t('TOTAL')}
                           <span>{formatPayrollAmount(entry.net_pay)}</span>
                         </th>
+                      </tr>
+                      <tr className="payroll-slip-meta">
+                        <td>{t('Payroll Period')}</td>
+                        <td colSpan={2}>{formatSlipDate(payrollRun.pay_period_start)} – {formatSlipDate(payrollRun.pay_period_end)}</td>
+                      </tr>
+                      <tr className="payroll-slip-meta">
+                        <td>{t('Pay Date')}</td>
+                        <td colSpan={2}>{formatSlipDate(payrollRun.pay_date)}</td>
                       </tr>
                       <tr className="payroll-slip-meta">
                         <td>{t('Employee ID')}</td>

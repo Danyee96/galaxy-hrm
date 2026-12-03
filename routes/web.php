@@ -1100,7 +1100,21 @@ Route::middleware(['auth', 'verified', 'setting'])->group(function () {
             Route::delete('hr/bonus-management/{bonus}', [\App\Http\Controllers\EmployeeBonusController::class, 'destroy'])->middleware('permission:delete-employee-bonuses')->name('hr.bonus-management.destroy');
         });
 
+        Route::get('hr/advance-salaries', [\App\Http\Controllers\AdvanceSalaryController::class, 'index'])->name('hr.advance-salaries.index');
+        Route::get('hr/advance-salaries/export', [\App\Http\Controllers\AdvanceSalaryController::class, 'export'])->name('hr.advance-salaries.export');
+        Route::post('hr/advance-salaries', [\App\Http\Controllers\AdvanceSalaryController::class, 'store'])->name('hr.advance-salaries.store');
+        Route::post('hr/advance-salaries/import', [\App\Http\Controllers\AdvanceSalaryController::class, 'import'])->name('hr.advance-salaries.import');
+        Route::delete('hr/advance-salaries/bulk-delete', [\App\Http\Controllers\AdvanceSalaryController::class, 'bulkDestroy'])->name('hr.advance-salaries.bulk-destroy');
+        Route::delete('hr/advance-salaries/employee/{employee}', [\App\Http\Controllers\AdvanceSalaryController::class, 'destroyEmployee'])->name('hr.advance-salaries.destroy-employee');
+        Route::post('hr/advance-salaries/employee/{employee}/forward-balance', [\App\Http\Controllers\AdvanceSalaryController::class, 'forwardBalance'])->name('hr.advance-salaries.forward-balance');
+        Route::put('hr/advance-salaries/{advanceSalary}', [\App\Http\Controllers\AdvanceSalaryController::class, 'update'])->name('hr.advance-salaries.update');
+        Route::put('hr/advance-salaries/{advanceSalary}/status', [\App\Http\Controllers\AdvanceSalaryController::class, 'updateStatus'])->name('hr.advance-salaries.update-status');
+        Route::delete('hr/advance-salaries/{advanceSalary}', [\App\Http\Controllers\AdvanceSalaryController::class, 'destroy'])->name('hr.advance-salaries.destroy');
 
+        Route::get('hr/payroll-fines', [\App\Http\Controllers\PayrollFineController::class, 'index'])->name('hr.payroll-fines.index');
+        Route::post('hr/payroll-fines', [\App\Http\Controllers\PayrollFineController::class, 'store'])->name('hr.payroll-fines.store');
+        Route::put('hr/payroll-fines/{payrollFine}', [\App\Http\Controllers\PayrollFineController::class, 'update'])->name('hr.payroll-fines.update');
+        Route::delete('hr/payroll-fines/{payrollFine}', [\App\Http\Controllers\PayrollFineController::class, 'destroy'])->name('hr.payroll-fines.destroy');
 
         // Payslips routes
         Route::middleware('permission:manage-payslips')->group(function () {

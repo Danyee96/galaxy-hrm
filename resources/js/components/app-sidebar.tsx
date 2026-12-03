@@ -7,7 +7,7 @@ import { useSidebarSettings } from '@/contexts/SidebarContext';
 import { useBrand } from '@/contexts/BrandContext';
 import { type NavItem } from '@/types';
 import { usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, ShoppingBag, Users, Tag, FileIcon, Settings, BarChart, Barcode, FileText, Briefcase, CheckSquare, Calendar, CreditCard, Gift, DollarSign, MessageSquare, CalendarDays, Palette, Image, Mail, Mail as VCard, ChevronDown, Building2, Globe, Clock, Timer, Coins, Fingerprint, Database } from 'lucide-react';
+import { BookOpen, Folder, LayoutGrid, ShoppingBag, Users, Tag, FileIcon, Settings, BarChart, Barcode, FileText, Briefcase, CheckSquare, Calendar, CreditCard, Ticket, Gift, DollarSign, MessageSquare, CalendarDays, Palette, Image, Mail, Mail as VCard, ChevronDown, Building2, Globe, Clock, Timer, Coins, Fingerprint, Database } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import AppLogo from './app-logo';
@@ -152,11 +152,24 @@ export function AppSidebar() {
             });
         }
 
+        const coreAttendanceChildren = [];
         if (hasPermission(permissions, 'manage-attendance-records')) {
+            coreAttendanceChildren.push({
+                title: t('Attendance Records'),
+                href: route('hr.attendance-records.index')
+            });
+        }
+        if (hasPermission(permissions, 'manage-biometric-attendance')) {
+            coreAttendanceChildren.push({
+                title: t('Biometric Attendance'),
+                href: route('hr.biometric-attendance.index')
+            });
+        }
+        if (coreAttendanceChildren.length > 0) {
             items.push({
                 title: t('Attendance'),
-                href: route('hr.attendance-records.index'),
                 icon: Fingerprint,
+                children: coreAttendanceChildren
             });
         }
 
@@ -180,6 +193,18 @@ export function AppSidebar() {
             });
         }
 
+        items.push({
+            title: t('Salary Advance'),
+            href: route('hr.advance-salaries.index'),
+            icon: Coins,
+        });
+
+        items.push({
+            title: t('Fine Management'),
+            href: route('hr.payroll-fines.index'),
+            icon: Ticket,
+        });
+
         if (hasPermission(permissions, 'manage-hr-reports')) {
             items.push({
                 title: t('Reports'),
@@ -193,14 +218,6 @@ export function AppSidebar() {
                 title: t('Backup & Restore'),
                 href: route('system-backups.index'),
                 icon: Database,
-            });
-        }
-
-        if (hasPermission(permissions, 'manage-biomatric-attedance-settings')) {
-            items.push({
-                title: t('Biometric Settings'),
-                href: route('hr.biometric-settings.index'),
-                icon: Settings,
             });
         }
 
@@ -282,6 +299,13 @@ export function AppSidebar() {
             hrChildren.push({
                 title: t('Awards'),
                 href: route('hr.awards.index')
+            });
+        }
+
+        if (hasPermission(permissions, 'manage-advance-salaries')) {
+            hrChildren.push({
+                title: t('Advance Salaries'),
+                href: route('hr.advance-salaries.index')
             });
         }
 
@@ -887,6 +911,14 @@ export function AppSidebar() {
             });
         }
 
+        // Biometric Attendance
+        if (hasPermission(permissions, 'manage-biometric-attendance')) {
+            items.push({
+                title: t('Biometric Attendance'),
+                href: route('hr.biometric-attendance.index'),
+                icon: Fingerprint,
+            });
+        }
 
 
         // Time Tracking as separate menu

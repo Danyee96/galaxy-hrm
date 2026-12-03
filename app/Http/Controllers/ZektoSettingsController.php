@@ -9,17 +9,6 @@ use Illuminate\Support\Facades\Validator;
 
 class ZektoSettingsController extends Controller
 {
-    public function index()
-    {
-        $settings = settings();
-
-        return \Inertia\Inertia::render('hr/biometric-settings/index', [
-            'zektoSettings' => array_intersect_key($settings, array_flip([
-                'zkteco_api_url', 'zkteco_username', 'zkteco_password', 'zkteco_auth_token',
-            ])),
-        ]);
-    }
-
     /**
      * Update Zekto settings
      */
@@ -36,18 +25,11 @@ class ZektoSettingsController extends Controller
                 return redirect()->back()->withErrors($validator)->withInput();
             }
 
-            $current = settings();
-            $credentialsChanged = collect(['zkteco_api_url', 'zkteco_username', 'zkteco_password'])
-                ->contains(fn ($key) => ($current[$key] ?? '') !== $request->input($key));
-
             // Update settings
             updateSetting('zkteco_api_url', $request->zkteco_api_url);
             updateSetting('zkteco_username', $request->zkteco_username);
             updateSetting('zkteco_password', $request->zkteco_password);
-            if ($credentialsChanged) {
-                updateSetting('isZktecoSync', 0);
-                updateSetting('zkteco_auth_token', '');
-            }
+            updateSetting('isZktecoSync', 0);
 
             return redirect()->back()->with('success', __('Zekto settings updated successfully'));
         } else {
@@ -72,7 +54,7 @@ class ZektoSettingsController extends Controller
             }
 
             try {
-                $url = rtrim($request->zkteco_api_url, '/') . '/api-token-auth/';
+                $url = "$request->zkteco_api_url" . '/api-token-auth/';
                 $headers = array(
                     "Content-Type: application/json"
                 );
@@ -87,16 +69,12 @@ class ZektoSettingsController extends Controller
                 curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
                 curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($ch, CURLOPT_TIMEOUT, 15);
 
                 $response = curl_exec($ch);
                 curl_close($ch);
                 $auth_token = json_decode($response, true);
                 if (isset($auth_token['token'])) {
-                    // Keep the credentials used to generate the token together.
-                    updateSetting('zkteco_api_url', $request->zkteco_api_url);
-                    updateSetting('zkteco_username', $request->zkteco_username);
-                    updateSetting('zkteco_password', $request->zkteco_password);
+                    // Store the generated token using existing settings structure
                     updateSetting('isZktecoSync', 1);
                     updateSetting('zkteco_auth_token', $auth_token['token']);
 

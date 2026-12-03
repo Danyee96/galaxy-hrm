@@ -130,7 +130,7 @@ export default function ZektoSettings({ settings = {} }: ZektoSettingsProps) {
 
   return (
     <SettingsSection
-      title={t("Biometric Machine Settings")}
+      title={t("Zekto Settings")}
       description={t("Configure ZKTeco biometric attendance system integration")}
       action={
         <Button type="submit" form="zekto-settings-form" size="sm">
@@ -158,13 +158,13 @@ export default function ZektoSettings({ settings = {} }: ZektoSettingsProps) {
                 <Input
                   id="zkteco_api_url"
                   type="text"
-                  placeholder="http://192.168.1.100:8080"
+                  placeholder="http://110.78.645.123:8080"
                   value={zektoSettings.zkteco_api_url}
                   onChange={(e) => handleInputChange('zkteco_api_url', e.target.value)}
                   required
                 />
                 <p className="text-sm text-muted-foreground">
-                  {t("Example")}: http://192.168.1.100:8080
+                  {t("Example")}: http://110.78.645.123:8080
                 </p>
               </div>
 
