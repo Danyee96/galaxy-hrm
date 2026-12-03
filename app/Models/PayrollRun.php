@@ -91,7 +91,8 @@ class PayrollRun extends BaseModel
 
         $this->total_gross_pay = $entries->sum('gross_pay');
         $this->total_deductions = $entries->sum('total_deductions');
-        $this->total_net_pay = $entries->sum('net_pay');
+        // Negative employee balances are not cash collected during this run.
+        $this->total_net_pay = $entries->where('net_pay', '>', 0)->sum('net_pay');
         $this->employee_count = $entries->count();
 
         $this->save();
